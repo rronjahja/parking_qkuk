@@ -1,0 +1,34 @@
+{
+  "welcomeFile": "/index.html",
+  "authenticationMethod": "none",
+  "routes": [
+    {
+      "source": "^/ws(.*)$",
+      "target": "/ws$1",
+      "destination": "parking-srv",
+      "authenticationType": "none",
+      "websockets": { "enabled": true }
+    },
+    {
+      "source": "^/api/public/(.*)$",
+      "target": "/api/public/$1",
+      "destination": "parking-srv",
+      "authenticationType": "none",
+      "csrfProtection": false
+    },
+    {
+      "source": "^/api/(.*)$",
+      "target": "/api/$1",
+      "destination": "parking-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    },
+    {
+      "source": "^/(.*)$",
+      "target": "$1",
+      "localDir": "web",
+      "authenticationType": "none",
+      "cacheControl": "no-cache"
+    }
+  ]
+}

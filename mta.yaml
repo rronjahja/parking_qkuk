@@ -1,0 +1,63 @@
+_schema-version: '3.2'
+ID: hospital-parking
+version: 0.1.0
+
+parameters:
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npm --prefix app/web ci
+        - npm --prefix app/web run build
+        - mkdir -p app/router/web && cp -r app/web/dist/* app/router/web/
+
+modules:
+  # --- CAP backend (Node.js) -------------------------------------------
+  - name: parking-srv
+    type: nodejs
+    path: .
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+    build-parameters:
+      ignore: ['app/', 'node_modules/']
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: parking-db
+      - name: parking-uaa
+
+  # --- AppRouter serving the static web app + routing /api and /ws ------
+  - name: parking-approuter
+    type: approuter.nodejs
+    path: app/router
+    parameters:
+      memory: 128M
+      disk-quota: 512M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: parking-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: parking-uaa
+
+resources:
+  - name: parking-db
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: postgresql-db
+      service-plan: development
+
+  - name: parking-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json

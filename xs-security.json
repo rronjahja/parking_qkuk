@@ -1,0 +1,20 @@
+{
+  "xsappname": "hospital-parking",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    { "name": "$XSAPPNAME.ParkingMonitor", "description": "Change parking spot statuses" },
+    { "name": "$XSAPPNAME.LayoutDesigner", "description": "Edit and publish the parking layout" }
+  ],
+  "role-templates": [
+    {
+      "name": "ParkingMonitor",
+      "description": "Parking monitor (status changes)",
+      "scope-references": ["$XSAPPNAME.ParkingMonitor"]
+    },
+    {
+      "name": "LayoutDesigner",
+      "description": "Layout designer (3D editor, publish)",
+      "scope-references": ["$XSAPPNAME.ParkingMonitor", "$XSAPPNAME.LayoutDesigner"]
+    }
+  ]
+}
